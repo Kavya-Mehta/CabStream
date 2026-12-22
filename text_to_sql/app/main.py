@@ -101,6 +101,7 @@ AVAILABLE TABLES:
 - quarterly_recovery: year, quarter, borough, trips, avg_fare, total_revenue
 - yearly_summary: year, taxi_type, trips, avg_fare, avg_tip, avg_distance, total_revenue
 - payment_summary: year, payment_type, payment_label, trips, avg_fare, avg_tip, avg_tip_pct, avg_distance
+- taxi_type values are exactly: 'Yellow Taxi', 'Uber', 'Lyft', 'Via', 'Juno'
 
 RULES:
 - ALWAYS include LIMIT (max 100)
