@@ -218,7 +218,7 @@ async def lifespan(app: FastAPI):
             csv_path = data_dir / f"{table_name}.csv"
             df = pd.read_csv(csv_path)
             db.register(table_name, df)
-            count = db.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()[0]
+            count = db.execute(f"SELECT COUNT(*) FROM {table_name}").fetchall()[0][0]
             print(f"  {table_name}: {count} rows")
         except Exception as e:
             print(f"  SKIP {table_name}: {e}")
@@ -272,7 +272,7 @@ def health():
         "status": "healthy",
         "tables_loaded": len(tables),
         "tables": {
-            row["name"]: db.execute(f"SELECT COUNT(*) FROM {row['name']}").fetchone()[0]
+            row["name"]: db.execute(f"SELECT COUNT(*) FROM {row['name']}").fetchall()[0][0]
             for _, row in tables.iterrows()
         }
     }
@@ -302,8 +302,8 @@ def query(request: QuestionRequest):
                     valid=True, error="",
                     data_source="pre-computed"
                 )
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"Query step failed: {e!r}")
 
     # ── Tier 2: Fallback SQL generation ──────────────────────────────────────
     result = generate_fallback_sql(question)
@@ -322,8 +322,8 @@ def query(request: QuestionRequest):
                     valid=True, error="",
                     data_source="sql"
                 )
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"Query step failed: {e!r}")
 
     # ── Tier 3: Knowledge-based answer ───────────────────────────────────────
     explanation = knowledge_answer(question)
